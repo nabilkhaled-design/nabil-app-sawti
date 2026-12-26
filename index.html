@@ -78,7 +78,7 @@
     .mic-btn:active { transform: scale(0.95); }
     .mic-btn.listening { background: linear-gradient(160deg, var(--danger) 0%, #C84444 100%); color: #FFF; box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 8px var(--danger-soft); }
     .mic-btn svg { width: 54px; height: 54px; display: block; }
-    .mic-icon-stop { display: none; }
+    .mic-btn .mic-icon-stop { display: none; }
     .mic-btn.listening .mic-icon-mic { display: none; }
     .mic-btn.listening .mic-icon-stop { display: block; }
     .mic-status { text-align: center; min-height: 48px; }
@@ -198,7 +198,7 @@
     </section>
     <form id="cmdForm" class="input-form" autocomplete="off">
       <label for="cmdInput" class="sr-only">اكتب الأمر هنا / Type a command</label>
-      <input id="cmdInput" class="cmd-input" type="text" placeholder="اكتب أمرك هنا... / Type a command" enterkeyhint="send">
+      <input id="cmdInput" class="cmd-input" type="text" placeholder="اكتب هنا... / Type here..." enterkeyhint="send">
       <button type="submit" id="sendBtn" class="send-btn">إرسال<span class="sub">Send</span></button>
     </form>
     <section class="card" aria-live="polite">
