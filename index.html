@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1115">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="صوتي">
+  <meta name="description" content="صوتي (Sawti) - مساعد صوتي بسيط بالدارجة المغربية والإنجليزية يشتغل في المتصفح بدون تطبيق.">
+  <title>صوتي | Sawti</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1115'/%3E%3Crect x='24' y='12' width='16' height='26' rx='8' fill='%2322C5A5'/%3E%3Cpath d='M18 30a14 14 0 0 0 28 0' fill='none' stroke='%23F0F5F8' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='32' y2='53' stroke='%23F0F5F8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B1115'/%3E%3Crect x='68' y='34' width='44' height='72' rx='22' fill='%2322C5A5'/%3E%3Cpath d='M50 84a40 40 0 0 0 80 0' fill='none' stroke='%23F0F5F8' stroke-width='11' stroke-linecap='round'/%3E%3Cline x1='90' y1='124' x2='90' y2='148' stroke='%23F0F5F8' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%B5%D9%88%D8%AA%D9%8A%20Sawti%22%2C%22short_name%22%3A%22%D8%B5%D9%88%D8%AA%D9%8A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B1115%22%2C%22theme_color%22%3A%22%230B1115%22%2C%22lang%22%3A%22ar%22%2C%22dir%22%3A%22rtl%22%7D">
+  <style>
+    /* Calm high-contrast dark theme, mobile-first, 56px+ targets, 18px+ text */
+    :root {
+      --bg: #0B1115;
+      --bg-glow: #101A21;
+      --surface: #131D24;
+      --surface-2: #1A2730;
+      --border: #263845;
+      --text: #F2F6F8;
+      --muted: #9EB1BE;
+      --accent: #22C5A5;
+      --accent-soft: rgba(34, 197, 165, 0.14);
+      --accent-ink: #04201A;
+      --danger: #F06A6A;
+      --danger-soft: rgba(240, 106, 106, 0.16);
+      --warn: #F2B84B;
+      --warn-soft: rgba(242, 184, 75, 0.14);
+      --radius: 18px;
+      --radius-sm: 14px;
+      --tap: 56px;
+      --font: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Roboto, Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 18px; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.45; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, var(--bg-glow) 0%, var(--bg) 62%);
+      color: var(--text); font-size: 18px; display: flex; flex-direction: column;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+    .app { width: 100%; max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .sub { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); line-height: 1.25; margin-top: 2px; direction: ltr; unicode-bidi: isolate; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    /* Header & Language Toggle */
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
+    .brand .sub { text-align: right; }
+    .lang-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; gap: 4px; }
+    .lang-btn {
+      min-height: var(--tap); min-width: 72px; padding: 6px 12px; border: none; border-radius: 10px;
+      background: transparent; color: var(--muted); font: 700 1rem var(--font); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .lang-btn .sub { color: inherit; opacity: 0.85; font-size: 0.68rem; margin-top: 1px; }
+    .lang-btn.active { background: var(--accent); color: var(--accent-ink); }
+    /* Hero Mic Button */
+    .hero { display: flex; flex-direction: column; align-items: center; padding: 14px 0 6px; gap: 14px; }
+    .mic-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 210px; height: 210px; }
+    .mic-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; pointer-events: none; opacity: 0; }
+    .mic-wrap.listening .mic-ring { border-color: var(--danger); animation: pulseRing 1.6s ease-out infinite; }
+    .mic-wrap.listening .ring-2 { animation-delay: 0.8s; }
+    @keyframes pulseRing { 0% { transform: scale(0.84); opacity: 0.65; } 100% { transform: scale(1.16); opacity: 0; } }
+    .mic-btn {
+      position: relative; width: 176px; height: 176px; min-width: var(--tap); min-height: var(--tap);
+      border-radius: 50%; border: 3px solid rgba(255,255,255,0.14);
+      background: linear-gradient(160deg, var(--accent) 0%, #159A82 100%); color: var(--accent-ink);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 8px var(--accent-soft);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mic-btn:active { transform: scale(0.95); }
+    .mic-btn.listening { background: linear-gradient(160deg, var(--danger) 0%, #C84444 100%); color: #FFF; box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 0 8px var(--danger-soft); }
+    .mic-btn svg { width: 54px; height: 54px; display: block; }
+    .mic-icon-stop { display: none; }
+    .mic-btn.listening .mic-icon-mic { display: none; }
+    .mic-btn.listening .mic-icon-stop { display: block; }
+    .mic-status { text-align: center; min-height: 48px; }
+    .mic-status-ar { font-size: 1.15rem; font-weight: 700; }
+    .mic-status-en { font-size: 0.78rem; color: var(--muted); direction: ltr; }
+    /* Notice Banner */
+    .notice { background: var(--warn-soft); border: 1px solid rgba(242,184,75,0.35); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 1rem; }
+    .notice.error { background: var(--danger-soft); border-color: rgba(240,106,106,0.45); }
+    .notice .sub { text-align: right; }
+    /* Typed Input */
+    .input-form { display: flex; gap: 10px; align-items: stretch; }
+    .cmd-input { flex: 1; min-width: 0; min-height: var(--tap); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 400 1rem var(--font); }
+    .cmd-input::placeholder { color: var(--muted); }
+    .send-btn { min-height: var(--tap); min-width: 92px; padding: 8px 16px; border: none; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); font: 800 1rem var(--font); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .send-btn .sub { color: var(--accent-ink); opacity: 0.85; font-size: 0.68rem; margin-top: 0; }
+    /* Cards & Controls */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+    .card-title .sub { text-align: right; }
+    .transcript-text { font-size: 1.15rem; font-weight: 600; min-height: 1.6em; word-break: break-word; }
+    .transcript-text.interim { color: var(--muted); font-style: italic; }
+    .transcript-text.placeholder { color: var(--muted); font-weight: 400; font-size: 1rem; }
+    .result-card.unknown { border-color: rgba(242,184,75,0.45); }
+    .result-reply-ar { font-size: 1.1rem; font-weight: 700; }
+    .result-reply-en { font-size: 0.82rem; color: var(--muted); direction: ltr; text-align: right; }
+    .action-meta { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem; font-weight: 700; }
+    .result-card.unknown .action-meta { background: var(--warn-soft); color: var(--warn); }
+    .action-link { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--tap); padding: 10px 16px; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 800; font-size: 1rem; text-align: center; }
+    .action-link .sub { color: var(--accent-ink); opacity: 0.85; }
+    .examples-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .btn-secondary, .chip-btn {
+      min-height: var(--tap); min-width: var(--tap); padding: 8px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font: 700 1rem var(--font); cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .btn-secondary.danger { color: var(--danger); border-color: rgba(240,106,106,0.35); background: var(--danger-soft); }
+    .utility-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* Timer */
+    .timer-display { font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--accent); direction: ltr; }
+    .timer-card.finished .timer-display { color: var(--warn); }
+    .timer-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .timer-fill { height: 100%; background: var(--accent); width: 100%; transition: width 0.4s linear; }
+    .timer-note { font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .timer-note .sub { text-align: center; }
+    /* Lists */
+    .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .list-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .list-item-body { flex: 1; min-width: 0; word-break: break-word; }
+    .list-item-main { font-size: 1rem; font-weight: 600; }
+    .list-item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .empty-msg { color: var(--muted); font-size: 1rem; text-align: center; padding: 8px 0; }
+    .help-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; text-align: right; min-height: var(--tap); color: var(--text); font: 400 1rem var(--font); cursor: pointer; }
+    .help-item strong { color: var(--accent); font-size: 1rem; }
+    .help-item .sub { text-align: right; }
+    /* Self-test */
+    .selftest-card { border-color: var(--accent); }
+    .selftest-summary { font-size: 1rem; font-weight: 800; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); direction: ltr; text-align: left; }
+    .selftest-summary.has-fail { background: var(--danger-soft); color: var(--danger); }
+    .selftest-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; direction: ltr; text-align: left; font: 400 0.8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .selftest-row { padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); word-break: break-word; }
+    .selftest-row.pass { border-color: rgba(34,197,165,0.35); }
+    .selftest-row.fail { border-color: rgba(240,106,106,0.6); background: var(--danger-soft); }
+    .st-badge { font-weight: 800; margin-right: 6px; }
+    .selftest-row.pass .st-badge { color: var(--accent); }
+    .selftest-row.fail .st-badge { color: var(--danger); }
+    /* Fixed Honesty Line */
+    .honesty-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; background: rgba(11,17,21,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; backdrop-filter: blur(8px); }
+    .honesty-inner { max-width: 560px; margin: 0 auto; }
+    .honesty-ar { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+    .honesty-en { font-size: 0.68rem; color: var(--muted); opacity: 0.85; line-height: 1.25; margin-top: 2px; direction: ltr; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="selftestSection" class="card selftest-card" hidden aria-live="polite">
+      <div class="card-head">
+        <h2 class="card-title">اختبار ذاتي للأوامر<span class="sub">Parser Self-Test</span></h2>
+      </div>
+      <div id="selftestSummary" class="selftest-summary"></div>
+      <ul id="selftestList" class="selftest-list"></ul>
+    </section>
+    <header class="header">
+      <div class="brand">
+        <h1>صوتي</h1>
+        <span class="sub">Sawti Voice Helper</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button type="button" id="langArBtn" class="lang-btn active" aria-pressed="true">العربية<span class="sub">ar-MA</span></button>
+        <button type="button" id="langEnBtn" class="lang-btn" aria-pressed="false">EN<span class="sub">en-US</span></button>
+      </div>
+    </header>
+    <div id="noticeBanner" class="notice" role="alert" hidden>
+      <div id="noticeAr"></div>
+      <span id="noticeEn" class="sub"></span>
+    </div>
+    <section class="hero" aria-label="Voice control">
+      <div id="micWrap" class="mic-wrap">
+        <span class="mic-ring" aria-hidden="true"></span>
+        <span class="mic-ring ring-2" aria-hidden="true"></span>
+        <button type="button" id="micBtn" class="mic-btn" aria-pressed="false" aria-label="اضغط للتحدث / Tap to speak">
+          <svg class="mic-icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="18" x2="12" y2="21.5"></line>
+            <line x1="8.5" y1="21.5" x2="15.5" y2="21.5"></line>
+          </svg>
+          <svg class="mic-icon-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2.5"></rect>
+          </svg>
+        </button>
+      </div>
+      <div class="mic-status" aria-live="polite">
+        <div id="micStatusAr" class="mic-status-ar">اضغط على الميكروفون للتحدث</div>
+        <div id="micStatusEn" class="mic-status-en">Tap the microphone to speak</div>
+      </div>
+    </section>
+    <form id="cmdForm" class="input-form" autocomplete="off">
+      <label for="cmdInput" class="sr-only">اكتب الأمر هنا / Type a command</label>
+      <input id="cmdInput" class="cmd-input" type="text" placeholder="اكتب أمرك هنا... / Type a command" enterkeyhint="send">
+      <button type="submit" id="sendBtn" class="send-btn">إرسال<span class="sub">Send</span></button>
+    </form>
+    <section class="card" aria-live="polite">
+      <div class="card-head">
+        <h2 class="card-title">النص المسموع<span class="sub">Transcript</span></h2>
+        <button type="button" id="stopAudioBtn" class="btn-secondary">وقف الصوت<span class="sub">Stop</span></button>
+      </div>
+      <div id="transcriptText" class="transcript-text placeholder">ما سمعت والو دابا / Nothing heard yet</div>
+    </section>
+    <section id="resultCard" class="card result-card" hidden aria-live="polite">
+      <div class="card-head">
+        <h2 class="card-title">النتيجة<span class="sub">Result</span></h2>
+        <span id="resultBadge" class="action-meta"></span>
+      </div>
+      <div id="resultReplyAr" class="result-reply-ar"></div>
+      <div id="resultReplyEn" class="result-reply-en"></div>
+      <a id="resultActionLink" class="action-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        <span id="resultActionLinkAr">افتح</span>
+        <span id="resultActionLinkEn" class="sub">Open</span>
+      </a>
+      <div id="resultExamples" class="examples-row" hidden></div>
+    </section>
+    <section id="timerCard" class="card timer-card" hidden aria-live="polite">
+      <div class="card-head">
+        <h2 class="card-title">المؤقت<span class="sub">Timer</span></h2>
+        <button type="button" id="cancelTimerBtn" class="btn-secondary danger">إلغاء المؤقت<span class="sub">Cancel</span></button>
+      </div>
+      <div id="timerDisplay" class="timer-display">00:00</div>
+      <div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>
+      <div id="timerLabel" class="timer-note" hidden></div>
+      <div class="timer-note">ملاحظة: المؤقت كيخدم غير ملي تكون هاد الصفحة مفتوحة.<span class="sub">Note: The timer only runs while this page stays open.</span></div>
+    </section>
+    <div class="utility-grid">
+      <button type="button" id="toggleNotesBtn" class="btn-secondary" aria-expanded="false"><span id="notesBtnLabel">الملاحظات (0)</span><span class="sub">Notes</span></button>
+      <button type="button" id="toggleHelpBtn" class="btn-secondary" aria-expanded="false">الأوامر المتاحة<span class="sub">Commands</span></button>
+    </div>
+    <section id="helpCard" class="card" hidden>
+      <div class="card-head">
+        <h2 class="card-title">شنو تقدر تقول<span class="sub">Available Commands</span></h2>
+        <button type="button" id="closeHelpBtn" class="btn-secondary">إغلاق<span class="sub">Close</span></button>
+      </div>
+      <div id="helpList" class="list"></div>
+    </section>
+    <section id="notesCard" class="card" hidden>
+      <div class="card-head">
+        <h2 class="card-title">الملاحظات المحفوظة<span class="sub">Saved Notes</span></h2>
+        <button type="button" id="readNotesBtn" class="btn-secondary">اقرأ الكل<span class="sub">Read All</span></button>
+      </div>
+      <ul id="notesList" class="list"></ul>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">آخر الأوامر<span class="sub">Recent History (last 20)</span></h2>
+        <button type="button" id="clearHistoryBtn" class="btn-secondary">مسح<span class="sub">Clear</span></button>
+      </div>
+      <ul id="historyList" class="list"></ul>
+    </section>
+  </main>
+  <footer class="honesty-bar">
+    <div class="honesty-inner">
+      <div class="honesty-ar">هاد الصفحة تقدر تفتح المواقع، تتصل، تصيفط رسائل وتسجل ملاحظات، ولكن ما تقدرش تبدل إعدادات الهاتف ولا تتحكم فالتطبيقات الأخرى.</div>
+      <div class="honesty-en">This page can open websites, call, send messages, and take notes, but it cannot change phone settings or control other installed apps.</div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      'use strict';
+      var NOTES_KEY = 'sawti_notes_v1', HISTORY_KEY = 'sawti_history_v1', LANG_KEY = 'sawti_lang_v1', MAX_HISTORY = 20;
+      // Known sites with normalized Arabic/English aliases
+      var KNOWN_SITES = {
+        youtube: { url: 'https://www.youtube.com', labelAr: 'يوتيوب', labelEn: 'YouTube', aliases: ['youtube', 'yt', 'يوتيوب', 'اليوتيوب', 'يتوب'] },
+        facebook: { url: 'https://www.facebook.com', labelAr: 'فيسبوك', labelEn: 'Facebook', aliases: ['facebook', 'fb', 'فيسبوك', 'الفيسبوك', 'فايسبوك', 'الفايسبوك', 'فيس', 'الفيس'] },
+        instagram: { url: 'https://www.instagram.com', labelAr: 'إنستغرام', labelEn: 'Instagram', aliases: ['instagram', 'insta', 'ig', 'انستغرام', 'الانستغرام', 'انستقرام', 'الانستقرام', 'انستا', 'الانستا'] },
+        'whatsapp web': { url: 'https://web.whatsapp.com', labelAr: 'واتساب ويب', labelEn: 'WhatsApp Web', aliases: ['whatsapp web', 'whatsapp', 'wa web', 'واتساب ويب', 'الواتساب ويب', 'واتساب', 'الواتساب', 'واتس', 'الواتس'] },
+        gmail: { url: 'https://mail.google.com', labelAr: 'جيميل', labelEn: 'Gmail', aliases: ['gmail', 'email', 'mail', 'جيميل', 'الجيميل', 'ايميل', 'الايميل', 'البريد', 'بريد'] },
+        google: { url: 'https://www.google.com', labelAr: 'جوجل', labelEn: 'Google', aliases: ['google', 'جوجل', 'الجوجل', 'غوغل', 'الغوغل', 'قوقل', 'كوجل'] },
+        maps: { url: 'https://maps.google.com', labelAr: 'خرائط جوجل', labelEn: 'Google Maps', aliases: ['maps', 'google maps', 'map', 'خرائط', 'الخرائط', 'خرائط جوجل', 'خريطه', 'الخريطه', 'ماب', 'مابس', 'جوجل ماب', 'قوقل ماب'] },
+        tiktok: { url: 'https://www.tiktok.com', labelAr: 'تيك توك', labelEn: 'TikTok', aliases: ['tiktok', 'tik tok', 'تيكتوك', 'التيكتوك', 'تيك توك', 'التيك توك'] },
+        telegram: { url: 'https://web.telegram.org', labelAr: 'تيليغرام', labelEn: 'Telegram', aliases: ['telegram', 'تيليغرام', 'التيليغرام', 'تيليقرام', 'تلغرام', 'تلجرام', 'تيلغرام'] },
+        drive: { url: 'https://drive.google.com', labelAr: 'جوجل درايف', labelEn: 'Google Drive', aliases: ['drive', 'google drive', 'درايف', 'الدرايف', 'جوجل درايف', 'غوغل درايف'] },
+        chatgpt: { url: 'https://chatgpt.com', labelAr: 'تشات جي بي تي', labelEn: 'ChatGPT', aliases: ['chatgpt', 'chat gpt', 'gpt', 'تشات جي بي تي', 'شات جي بي تي', 'شات جيبيتي', 'تشات'] },
+        gemini: { url: 'https://gemini.google.com', labelAr: 'جيميني', labelEn: 'Gemini', aliases: ['gemini', 'جيميني', 'جيميناي', 'جميني'] },
+        weather: { url: 'https://www.google.com/search?q=weather', labelAr: 'الطقس', labelEn: 'Weather', aliases: ['weather', 'الطقس', 'طقس', 'الجو', 'جو', 'حاله الطقس', 'احوال الطقس'] }
+      };
+      var HELP_ITEMS = [
+        { ar: 'افتح موقع', en: 'Open a website', ex: 'افتح يوتيوب', enEx: 'open youtube' },
+        { ar: 'بحث ف جوجل أو يوتيوب', en: 'Search Google or YouTube', ex: 'قلب على دروس الرياضيات', enEx: 'search youtube for physics' },
+        { ar: 'اتصال برقم', en: 'Call a number', ex: 'عيط على 0612345678', enEx: 'call 0612345678' },
+        { ar: 'رسالة نصية SMS', en: 'Send SMS', ex: 'صيفط رسالة ل 0612345678 السلام عليكم', enEx: 'sms 0612345678 hello' },
+        { ar: 'رسالة واتساب', en: 'Send WhatsApp', ex: 'واتساب 0612345678 مرحبا', enEx: 'whatsapp 0612345678 salam' },
+        { ar: 'تسجيل ملاحظة', en: 'Save a note', ex: 'سجل اجتماع مع المدير غدا', enEx: 'note prepare tomorrow quiz' },
+        { ar: 'قراءة الملاحظات', en: 'Read saved notes', ex: 'قري الملاحظات', enEx: 'read my notes' },
+        { ar: 'نسخ نص أو آخر ملاحظة', en: 'Copy text or last note', ex: 'كوبي السلام عليكم', enEx: 'copy' },
+        { ar: 'مؤقت داخل الصفحة', en: 'In-page timer', ex: 'منبه 5 دقائق', enEx: 'timer 2 minutes' },
+        { ar: 'مساعدة أو إيقاف الصوت', en: 'Help or stop speech', ex: 'مساعدة', enEx: 'stop' }
+      ];
+      var DIGIT_WORDS = {
+        'صفر': '0', 'زيرو': '0', zero: '0', oh: '0', o: '0',
+        'واحد': '1', 'واحده': '1', 'وحده': '1', one: '1',
+        'جوج': '2', 'زوج': '2', 'اتنان': '2', 'اثنان': '2', 'اتنين': '2', 'اثنين': '2', 'تنين': '2', two: '2',
+        'تلاته': '3', 'ثلاثه': '3', 'تلات': '3', 'ثلاث': '3', three: '3',
+        'ربعه': '4', 'اربعه': '4', 'اربع': '4', 'ربع': '4', four: '4',
+        'خمسه': '5', 'خمس': '5', five: '5',
+        'سته': '6', 'ست': '6', six: '6',
+        'سبعه': '7', 'سبع': '7', seven: '7',
+        'تمنيه': '8', 'ثمانيه': '8', 'تمانيه': '8', 'ثماني': '8', 'تمني': '8', eight: '8',
+        'تسعود': '9', 'تسعه': '9', 'تسع': '9', nine: '9',
+        'زايد': '+', 'زائد': '+', 'بلوس': '+', plus: '+'
+      };
+      var TIMER_WORDS = {
+        'صفر': 0, zero: 0, 'واحد': 1, 'واحده': 1, 'وحده': 1, one: 1, a: 1, an: 1,
+        'جوج': 2, 'زوج': 2, 'اتنين': 2, 'اثنين': 2, 'اتنان': 2, 'اثنان': 2, two: 2,
+        'تلاته': 3, 'ثلاثه': 3, 'تلات': 3, 'ثلاث': 3, three: 3,
+        'ربعه': 4, 'اربعه': 4, 'ربع': 4, 'اربع': 4, four: 4,
+        'خمسه': 5, 'خمس': 5, five: 5, 'سته': 6, 'ست': 6, six: 6,
+        'سبعه': 7, 'سبع': 7, seven: 7, 'تمنيه': 8, 'ثمانيه': 8, 'تمانيه': 8, eight: 8,
+        'تسعود': 9, 'تسعه': 9, 'تسع': 9, nine: 9, 'عشره': 10, 'عشر': 10, ten: 10,
+        'حدعش': 11, eleven: 11, 'طناش': 12, twelve: 12, 'خمستاش': 15, 'خمسطاش': 15, fifteen: 15,
+        'عشرين': 20, twenty: 20, 'تلاتين': 30, 'ثلاثين': 30, thirty: 30,
+        'ربعين': 40, 'اربعين': 40, forty: 40, 'خمسين': 50, fifty: 50, 'ستين': 60, sixty: 60,
+        'نص': 0.5, 'نصف': 0.5, half: 0.5
+      };
+      /* Normalization & Parsing Helpers */
+      function toAsciiDigits(str) {
+        return String(str || '').replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (ch) {
+          var c = ch.charCodeAt(0);
+          return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+        });
+      }
+      // Normalize Arabic diacritics, alef forms, ta marbuta, alif maqsura, digits, and Latin case
+      function normalizeText(text) {
+        return toAsciiDigits(text)
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+          .replace(/\u0629/g, '\u0647')
+          .replace(/\u0649/g, '\u064A')
+          .toLowerCase()
+          .replace(/[^\u0600-\u06FFa-z0-9+\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+      // Match longest command phrase at the start (Unicode-safe, no \b bugs)
+      function matchLeadingPhrase(norm, phrases) {
+        var sorted = phrases.slice().sort(function (a, b) { return b.length - a.length; });
+        for (var i = 0; i < sorted.length; i++) {
+          var p = sorted[i];
+          if (norm === p) return { matched: p, restNorm: '' };
+          if (norm.indexOf(p + ' ') === 0) return { matched: p, restNorm: norm.slice(p.length + 1).trim() };
+        }
+        return null;
+      }
+      // Slice original (non-normalized) text right after the matched leading phrase
+      function extractOriginalTail(rawText, matchedNorm) {
+        var rawTokens = String(rawText || '').trim().split(/\s+/);
+        var target = normalizeText(matchedNorm), acc = [];
+        for (var i = 0; i < rawTokens.length; i++) {
+          var tn = normalizeText(rawTokens[i]);
+          if (tn) acc.push(tn);
+          if (acc.join(' ') === target) {
+            return rawTokens.slice(i + 1).join(' ').replace(/^[:\-،,\s]+/, '').trim();
+          }
+        }
+        return '';
+      }
+      function stripLeadingFillers(rawTail, fillers) {
+        var tokens = String(rawTail || '').trim().split(/\s+/).filter(Boolean);
+        while (tokens.length > 0) {
+          var tn = normalizeText(tokens[0]);
+          if (fillers.indexOf(tn) !== -1) {
+            tokens.shift();
+          } else if (tn.length > 1 && (tn[0] === 'ل' || tn[0] === 'ب') && /^\d/.test(tn.slice(1))) {
+            tokens[0] = tokens[0].slice(1);
+            break;
+          } else {
+            break;
+          }
+        }
+        return tokens.join(' ').trim();
+      }
+      function stripPolitePrefix(rawText) {
+        var fillers = ['عفاك', 'عافاك', 'ممكن', 'بغيت', 'من فضلك', 'لو سمحت', 'يا صوتي', 'صوتي', 'please', 'can you', 'could you', 'hey sawti', 'sawti'];
+        var cur = String(rawText || '').trim();
+        for (var i = 0; i < 4 && cur; i++) {
+          var hit = matchLeadingPhrase(normalizeText(cur), fillers);
+          if (!hit || !hit.restNorm) break;
+          cur = extractOriginalTail(cur, hit.matched);
+        }
+        return cur;
+      }
+      function findKnownSiteKey(siteNorm) {
+        var cleaned = siteNorm.replace(/^(لي|ليا|عفاك|موقع|تطبيق|سيت|the|site|website|app)\s+/, '').trim();
+        var keys = Object.keys(KNOWN_SITES);
+        for (var i = 0; i < keys.length; i++) {
+          if (KNOWN_SITES[keys[i]].aliases.indexOf(cleaned) !== -1) return keys[i];
+        }
+        for (var k = 0; k < keys.length; k++) {
+          var aliases = KNOWN_SITES[keys[k]].aliases;
+          for (var m = 0; m < aliases.length; m++) {
+            if ((' ' + cleaned + ' ').indexOf(' ' + aliases[m] + ' ') !== -1) return keys[k];
+          }
+        }
+        return null;
+      }
+      function extractPhoneAndMessage(rawTail) {
+        var text = stripLeadingFillers(rawTail, ['ل', 'لي', 'ليا', 'على', 'علي', 'ب', 'عند', 'رقم', 'الرقم', 'نمبر', 'نمره', 'تيليفون', 'to', 'at', 'the', 'number', 'phone', 'on', 'ف', 'في', 'عن']);
+        if (!text) return { number: '', rest: '' };
+        var tokens = text.split(/\s+/), digits = '', idx = 0, started = false, repeat = 1;
+        while (idx < tokens.length) {
+          var rawTok = tokens[idx], asciiTok = toAsciiDigits(rawTok), normTok = normalizeText(rawTok);
+          if (normTok === 'double' || normTok === 'دوبل') { repeat = 2; started = true; idx++; continue; }
+          if (normTok === 'triple' || normTok === 'تريبل') { repeat = 3; started = true; idx++; continue; }
+          var stripped = asciiTok.replace(/[\-().,:/]/g, '');
+          if (/^\+?\d+$/.test(stripped)) {
+            if (stripped[0] === '+' && !digits) { digits += '+'; stripped = stripped.slice(1); }
+            else stripped = stripped.replace(/\+/g, '');
+            for (var r = 0; r < repeat; r++) digits += stripped;
+            repeat = 1; started = true; idx++; continue;
+          }
+          if (Object.prototype.hasOwnProperty.call(DIGIT_WORDS, normTok)) {
+            var val = DIGIT_WORDS[normTok];
+            if (val === '+') { if (!digits) digits += '+'; }
+            else for (var r2 = 0; r2 < repeat; r2++) digits += val;
+            repeat = 1; started = true; idx++; continue;
+          }
+          if (!started && (normTok[0] === 'ل' || normTok[0] === 'ب') && /^\+?\d+$/.test(toAsciiDigits(rawTok).slice(1).replace(/[\-().,]/g, ''))) {
+            digits += toAsciiDigits(rawTok).slice(1).replace(/[\-().,]/g, '');
+            started = true; idx++; continue;
+          }
+          break;
+        }
+        if (!digits || digits === '+') return { number: '', rest: text };
+        var restRaw = tokens.slice(idx).join(' ').replace(/^[:\-،,\s]+/, '').trim();
+        return { number: digits, rest: stripLeadingFillers(restRaw, ['قول', 'تقول', 'وتقول', 'ان', 'بلي', 'رساله', 'مساج', 'saying', 'that', 'message', 'msg']) };
+      }
+      // Convert Moroccan local numbers (05/06/07xxxxxxxx) to 212xxxxxxxxx for wa.me
+      function formatWhatsAppDigits(phone) {
+        var c = String(phone || '').replace(/[^\d+]/g, '');
+        if (c[0] === '+') return c.slice(1);
+        if (c.indexOf('00') === 0) return c.slice(2);
+        if (c[0] === '0' && c.length === 10) return '212' + c.slice(1);
+        return c;
+      }
+      function parseTimerDuration(normText) {
+        var s = normText, total = 0, matched = false;
+        if (/(^|\s)(ساعتين|ساعتاين)(\s|$)/.test(s)) { total += 7200; matched = true; }
+        if (/(^|\s)(دقيقتين|دقيقتان)(\s|$)/.test(s)) { total += 120; matched = true; }
+        if (/(^|\s)(ثانيتين|ثانيتان)(\s|$)/.test(s)) { total += 2; matched = true; }
+        var w = s.split(' ').map(function (t) { return Object.prototype.hasOwnProperty.call(TIMER_WORDS, t) ? String(TIMER_WORDS[t]) : t; }).join(' ');
+        var re = /(\d+(?:\.\d+)?)\s*(ساعات|ساعه|ساعت|hours|hour|hrs|hr|h|دقائق|دقايق|دقيقه|minutes|minute|mins|min|m|ثواني|ثوان|ثانيه|seconds|second|secs|sec|s)(?=\s|$)/g, m;
+        while ((m = re.exec(w)) !== null) {
+          var n = parseFloat(m[1]), u = m[2];
+          if (!isNaN(n) && n > 0) {
+            total += /^(ساعات|ساعه|ساعت|hours|hour|hrs|hr|h)$/.test(u) ? n * 3600 : /^(دقائق|دقايق|دقيقه|minutes|minute|mins|min|m)$/.test(u) ? n * 60 : n;
+            matched = true;
+          }
+        }
+        // Bare singular unit (checked before "ونص" so "دقيقة ونص" becomes 90s)
+        if (!matched) {
+          if (/(^|\s)(ساعه|hour)(\s|$)/.test(s)) { total = 3600; matched = true; }
+          else if (/(^|\s)(دقيقه|دقائق|دقايق|minute|min)(\s|$)/.test(s)) { total = 60; matched = true; }
+          else if (/(^|\s)(ثانيه|ثواني|second|sec)(\s|$)/.test(s)) { total = 10; matched = true; }
+          else { var bare = w.match(/(?:^|\s)(\d+)(?:\s|$)/); if (bare) { total = parseInt(bare[1], 10) * 60; matched = true; } }
+        }
+        if (/(^|\s)(ونص|ونصف|و 0\.5|and 0\.5)(\s|$)/.test(w)) {
+          if (total >= 3600) total += 1800;
+          else if (total >= 60) total += 30;
+          else if (!matched) { total = 30; matched = true; }
+        }
+        return matched ? Math.round(total) : 0;
+      }
+      function formatDurationLabel(sec) {
+        sec = Math.max(0, Math.round(sec));
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60, ar = [], en = [];
+        if (h > 0) { ar.push(h === 1 ? 'ساعة' : h + ' ساعات'); en.push(h === 1 ? '1 hour' : h + ' hours'); }
+        if (m > 0) { ar.push(m === 1 ? 'دقيقة' : m + ' دقائق'); en.push(m === 1 ? '1 minute' : m + ' minutes'); }
+        if (s > 0 || (!h && !m)) { ar.push(s === 1 ? 'ثانية' : s + ' ثانية'); en.push(s === 1 ? '1 second' : s + ' seconds'); }
+        return { ar: ar.join(' و '), en: en.join(' ') };
+      }
+      function parseSearchQuery(rawTail) {
+        var cleaned = stripLeadingFillers(rawTail, ['على', 'علي', 'عن', 'ف', 'في', 'ب', 'ل', 'لي', 'ليا', 'for', 'about', 'on', 'in']);
+        var isYt = /(^|\s)(youtube|يوتيوب|اليوتيوب|يتوب)(\s|$)/.test(normalizeText(cleaned));
+        if (!isYt) return { query: cleaned, engine: 'google' };
+        var toks = cleaned.split(/\s+/).filter(Boolean), out = [];
+        for (var i = 0; i < toks.length; i++) {
+          var tn = normalizeText(toks[i]);
+          if (tn === 'youtube' || tn === 'يوتيوب' || tn === 'اليوتيوب' || tn === 'يتوب') {
+            if (out.length > 0 && ['في', 'ف', 'on', 'in', 'عن', 'على', 'علي'].indexOf(normalizeText(out[out.length - 1])) !== -1) out.pop();
+            continue;
+          }
+          out.push(toks[i]);
+        }
+        return { query: stripLeadingFillers(out.join(' '), ['على', 'علي', 'عن', 'ف', 'في', 'for', 'about', 'on', 'in']), engine: 'youtube' };
+      }
+      // Core pure command parser: returns { action, arg, extra, replyAr, replyEn }
+      function parseCommand(text) {
+        var raw = stripPolitePrefix(text), norm = normalizeText(raw);
+        if (!norm) return { action: 'unknown', arg: '', extra: '', replyAr: 'ما سمعت والو. جرب تقول: افتح يوتيوب، أو منبه 5 دقائق.', replyEn: 'Nothing heard. Try saying: open youtube, or timer 5 minutes.' };
+        // 1. STOP
+        var stopHit = matchLeadingPhrase(norm, ['سكت', 'وقف', 'خلاص', 'صافي', 'stop', 'silence', 'quiet']);
+        if (stopHit && (!stopHit.restNorm || /^(الصوت|الاستماع|كلامك|الهدره|الكلام|speaking|listening|now|talking|please)$/.test(stopHit.restNorm))) {
+          return { action: 'stop', arg: '', extra: '', replyAr: 'واخا، وقفت الصوت والاستماع.', replyEn: 'Okay, stopped speaking and listening.' };
+        }
+        // 2. HELP
+        if (matchLeadingPhrase(norm, ['مساعده', 'شنو تقدر دير', 'اش تقدر دير', 'اوامر', 'الاوامر', 'help', 'commands', 'what can you do'])) {
+          return { action: 'help', arg: '', extra: '', replyAr: 'أقدر أفتح المواقع، أبحث، أتصل، أرسل رسالة أو واتساب، أسجل وأقرأ الملاحظات، وأضبط مؤقت.', replyEn: 'I can open websites, search, call, send SMS or WhatsApp, save and read notes, and run a timer.' };
+        }
+        // 3. READ NOTES
+        if (matchLeadingPhrase(norm, ['قري', 'قرا', 'اقرا', 'read'])) {
+          return { action: 'read', arg: '', extra: '', replyAr: 'غادي نقرا ليك الملاحظات المحفوظة.', replyEn: 'Reading your saved notes.' };
+        }
+        // 4. COPY
+        var copyHit = matchLeadingPhrase(norm, ['كوبي', 'نسخ', 'انسخ', 'copy']);
+        if (copyHit) {
+          var copyTail = extractOriginalTail(raw, copyHit.matched), copyNorm = normalizeText(copyTail);
+          if (!copyNorm || /^(اخر ملاحظه|الملاحظه الاخيره|الملاحظه|النوت|last note|the last note|note)$/.test(copyNorm)) {
+            return { action: 'copy', arg: '', extra: 'last-note', replyAr: 'غادي ننسخ آخر ملاحظة.', replyEn: 'Copying the last saved note.' };
+          }
+          var copyBody = stripLeadingFillers(copyTail, ['لي', 'ليا', 'هاد', 'هذا', 'this']);
+          return { action: 'copy', arg: copyBody, extra: 'text', replyAr: 'تم نسخ النص: ' + copyBody, replyEn: 'Copied text: ' + copyBody };
+        }
+        // 5. OPEN (checked before search/whatsapp)
+        var openHit = matchLeadingPhrase(norm, ['افتح', 'حل', 'فتح', 'open', 'launch']);
+        if (openHit) {
+          var openTail = stripLeadingFillers(extractOriginalTail(raw, openHit.matched), ['لي', 'ليا', 'موقع', 'تطبيق', 'سيت', 'the', 'app', 'site', 'website']);
+          var openNorm = normalizeText(openTail);
+          if (!openNorm) return { action: 'unknown', arg: String(text || '').trim(), extra: '', replyAr: 'ما عرفتش شنو بغيتي نفتح. جرب: افتح يوتيوب أو افتح الطقس.', replyEn: 'I didn’t hear which site to open. Try: open youtube or open weather.' };
+          var key = findKnownSiteKey(openNorm);
+          if (key) return { action: 'open', arg: key, extra: KNOWN_SITES[key].url, replyAr: 'غادي نفتح ' + KNOWN_SITES[key].labelAr + '.', replyEn: 'Opening ' + KNOWN_SITES[key].labelEn + '.' };
+          return { action: 'open', arg: openTail, extra: 'search-fallback', replyAr: 'ما لقيتش "' + openTail + '" فالقائمة، غادي نقلب عليه ف جوجل.', replyEn: 'Unknown site "' + openTail + '", searching it on Google instead.' };
+        }
+        // 6. NOTE (checked before sms/timer)
+        var noteHit = matchLeadingPhrase(norm, ['سجل', 'اكتب', 'كتب', 'نوت', 'note', 'remember']);
+        if (noteHit) {
+          var noteBody = stripLeadingFillers(extractOriginalTail(raw, noteHit.matched), ['لي', 'ليا', 'عندي', 'ملاحظه', 'نوت', 'ان', 'بلي', 'that', 'to', 'this', 'a', 'note']);
+          if (!noteBody) return { action: 'note', arg: '', extra: '', replyAr: 'شنو بغيتي نسجل ليك؟ جرب: سجل اجتماع غدا.', replyEn: 'What would you like me to note? Try: note meeting tomorrow.' };
+          return { action: 'note', arg: noteBody, extra: '', replyAr: 'تسجلات الملاحظة: ' + noteBody, replyEn: 'Saved note: ' + noteBody };
+        }
+        // 7. SEARCH (Google / YouTube)
+        var searchHit = matchLeadingPhrase(norm, ['قلب', 'ابحث', 'بحث', 'سيرش', 'search', 'google', 'يوتيوب', 'youtube']);
+        if (searchHit) {
+          var isDirYt = searchHit.matched === 'يوتيوب' || searchHit.matched === 'youtube';
+          var isDirG = searchHit.matched === 'google';
+          var sTail = extractOriginalTail(raw, searchHit.matched);
+          if (!sTail && (isDirYt || isDirG)) {
+            var dk = isDirYt ? 'youtube' : 'google';
+            return { action: 'open', arg: dk, extra: KNOWN_SITES[dk].url, replyAr: 'غادي نفتح ' + KNOWN_SITES[dk].labelAr + '.', replyEn: 'Opening ' + KNOWN_SITES[dk].labelEn + '.' };
+          }
+          var ps = parseSearchQuery(sTail);
+          var engine = isDirYt ? 'youtube' : ps.engine;
+          var q = isDirYt ? stripLeadingFillers(sTail, ['على', 'علي', 'عن', 'ف', 'في', 'for', 'about']) : ps.query;
+          if (!q) {
+            var fk = engine === 'youtube' ? 'youtube' : 'google';
+            return { action: 'open', arg: fk, extra: KNOWN_SITES[fk].url, replyAr: 'غادي نفتح ' + KNOWN_SITES[fk].labelAr + '.', replyEn: 'Opening ' + KNOWN_SITES[fk].labelEn + '.' };
+          }
+          return engine === 'youtube'
+            ? { action: 'search', arg: q, extra: 'youtube', replyAr: 'غادي نقلب ف يوتيوب على: ' + q, replyEn: 'Searching YouTube for: ' + q }
+            : { action: 'search', arg: q, extra: 'google', replyAr: 'غادي نقلب ف جوجل على: ' + q, replyEn: 'Searching Google for: ' + q };
+        }
+        // 8. WHATSAPP (checked before SMS)
+        var waHit = matchLeadingPhrase(norm, ['واتساب', 'واتس', 'whatsapp', 'صيفط واتساب', 'ارسل واتساب', 'صيفط واتس']);
+        var hasWaInSms = /^(صيفط رساله|ارسل رساله|رساله|sms|text)\s+[^\d+]{0,20}(واتساب|واتس|whatsapp)(\s|$)/.test(norm);
+        if (waHit || hasWaInSms) {
+          var waTail = waHit ? extractOriginalTail(raw, waHit.matched) : '';
+          if (!waHit) {
+            var sl = matchLeadingPhrase(norm, ['صيفط رساله', 'ارسل رساله', 'رساله', 'sms', 'text']);
+            if (sl) waTail = extractOriginalTail(raw, sl.matched).replace(/(في|ف|on|via)?\s*(واتساب|واتس|whatsapp)/gi, ' ').trim();
+          }
+          var wp = extractPhoneAndMessage(waTail);
+          if (!wp.number) return { action: 'whatsapp', arg: '', extra: wp.rest, replyAr: 'عطيني رقم الهاتف باش نفتح واتساب. مثال: واتساب 0612345678 سلام.', replyEn: 'Please give a phone number for WhatsApp. Example: whatsapp 0612345678 hello.' };
+          return { action: 'whatsapp', arg: wp.number, extra: wp.rest, replyAr: 'غادي نفتح واتساب للرقم ' + wp.number + (wp.rest ? ' بالرسالة: ' + wp.rest : '') + '.', replyEn: 'Opening WhatsApp for ' + wp.number + (wp.rest ? ' with message: ' + wp.rest : '') + '.' };
+        }
+        // 9. SMS
+        var smsHit = matchLeadingPhrase(norm, ['صيفط رساله', 'ارسل رساله', 'رساله', 'صيفط مساج', 'sms', 'text']);
+        if (smsHit) {
+          var sp = extractPhoneAndMessage(extractOriginalTail(raw, smsHit.matched));
+          if (!sp.number) return { action: 'sms', arg: '', extra: sp.rest, replyAr: 'عطيني رقم الهاتف باش نصيفط رسالة. مثال: رسالة 0612345678 السلام.', replyEn: 'Please give a phone number for SMS. Example: sms 0612345678 hello.' };
+          return { action: 'sms', arg: sp.number, extra: sp.rest, replyAr: 'غادي نفتح الرسائل للرقم ' + sp.number + (sp.rest ? ' بالنص: ' + sp.rest : '') + '.', replyEn: 'Opening SMS for ' + sp.number + (sp.rest ? ' with message: ' + sp.rest : '') + '.' };
+        }
+        // 10. CALL
+        var callHit = matchLeadingPhrase(norm, ['عيط', 'اتصل', 'كلم', 'call', 'dial']);
+        if (callHit) {
+          var cp = extractPhoneAndMessage(extractOriginalTail(raw, callHit.matched));
+          if (!cp.number) return { action: 'call', arg: '', extra: '', replyAr: 'عطيني رقم الهاتف باش نعيط عليه. الصفحة ما تقدرش تقرا جهات الاتصال.', replyEn: 'Please give a phone number to call. This page cannot access your contacts.' };
+          return { action: 'call', arg: cp.number, extra: '', replyAr: 'غادي نتصل بالرقم ' + cp.number + '.', replyEn: 'Calling ' + cp.number + '.' };
+        }
+        // 11. TIMER
+        var timerHit = matchLeadingPhrase(norm, ['دير منبه', 'حط منبه', 'دير مؤقت', 'حط مؤقت', 'منبه', 'مؤقت', 'timer', 'remind me in', 'set a timer', 'set timer']);
+        var hasUnit = /(^|\s)(دقيقه|دقائق|دقايق|دقيقتين|ثانيه|ثواني|ثانيتين|ساعه|ساعتين|minutes|minute|seconds|second)(\s|$)/.test(norm);
+        if (timerHit || hasUnit) {
+          var secs = parseTimerDuration(norm);
+          if (secs <= 0) return { action: 'timer', arg: 0, extra: '', replyAr: 'حدد شحال من الوقت بغيتي. مثال: منبه 5 دقائق أو مؤقت 30 ثانية.', replyEn: 'Please specify a duration. Example: timer 5 minutes or 30 seconds.' };
+          var dur = formatDurationLabel(secs);
+          return { action: 'timer', arg: secs, extra: '', replyAr: 'تم ضبط المؤقت لمدة ' + dur.ar + '.', replyEn: 'Timer set for ' + dur.en + '.' };
+        }
+        // 12. UNKNOWN
+        var rawClean = String(text || '').trim();
+        return { action: 'unknown', arg: rawClean, extra: '', replyAr: 'ما فهمتش "' + rawClean + '". جرب مثلاً: افتح يوتيوب، منبه 5 دقائق، أو سجل ملاحظة.', replyEn: 'Didn’t understand "' + rawClean + '". Try: open youtube, timer 5 minutes, or note something.' };
+      }
+      window.parseCommand = parseCommand;
+      // Embedded self-test table (Darija, MSA, English, and unknown phrases)
+      var SELFTEST_CASES = [
+        { phrase: 'افتح يوتيوب', action: 'open', arg: 'youtube' },
+        { phrase: 'حل الواتساب', action: 'open', arg: 'whatsapp web' },
+        { phrase: 'فتح فيسبوك', action: 'open', arg: 'facebook' },
+        { phrase: 'open gmail', action: 'open', arg: 'gmail' },
+        { phrase: 'launch maps', action: 'open', arg: 'maps' },
+        { phrase: 'افتح الطقس', action: 'open', arg: 'weather' },
+        { phrase: 'open chatgpt', action: 'open', arg: 'chatgpt' },
+        { phrase: 'افتح جيميني', action: 'open', arg: 'gemini' },
+        { phrase: 'open wikipedia', action: 'open', arg: 'wikipedia' },
+        { phrase: 'قلب على دروس الرياضيات', action: 'search', arg: 'دروس الرياضيات', extra: 'google' },
+        { phrase: 'ابحث عن عاصمة المغرب', action: 'search', arg: 'عاصمة المغرب', extra: 'google' },
+        { phrase: 'سيرش طاجين الدجاج', action: 'search', arg: 'طاجين الدجاج', extra: 'google' },
+        { phrase: 'بحث في يوتيوب عن الفيزياء', action: 'search', arg: 'الفيزياء', extra: 'youtube' },
+        { phrase: 'search youtube for fractions', action: 'search', arg: 'fractions', extra: 'youtube' },
+        { phrase: 'google morocco weather', action: 'search', arg: 'morocco weather', extra: 'google' },
+        { phrase: 'يوتيوب تمارين اللغة العربية', action: 'search', arg: 'تمارين اللغة العربية', extra: 'youtube' },
+        { phrase: 'عيط على 0612345678', action: 'call', arg: '0612345678' },
+        { phrase: 'اتصل ب ٠٦١٢٣٤٥٦٧٨', action: 'call', arg: '0612345678' },
+        { phrase: 'كلم صفر ستة واحد جوج ثلاثة ربعة خمسة ستة سبعة ثمانية', action: 'call', arg: '0612345678' },
+        { phrase: 'call zero six one two three four five six seven eight', action: 'call', arg: '0612345678' },
+        { phrase: 'dial +212 6 12 34 56 78', action: 'call', arg: '+212612345678' },
+        { phrase: 'صيفط رسالة ل 0612345678 الاجتماع غدا', action: 'sms', arg: '0612345678', extra: 'الاجتماع غدا' },
+        { phrase: 'رسالة 0612345678 السلام عليكم', action: 'sms', arg: '0612345678', extra: 'السلام عليكم' },
+        { phrase: 'sms 0612345678 class starts at nine', action: 'sms', arg: '0612345678', extra: 'class starts at nine' },
+        { phrase: 'text 0612345678 on my way', action: 'sms', arg: '0612345678', extra: 'on my way' },
+        { phrase: 'واتساب 0612345678 مرحبا بك', action: 'whatsapp', arg: '0612345678', extra: 'مرحبا بك' },
+        { phrase: 'واتس 0612345678 واش واجد', action: 'whatsapp', arg: '0612345678', extra: 'واش واجد' },
+        { phrase: 'whatsapp 0612345678 hello teacher', action: 'whatsapp', arg: '0612345678', extra: 'hello teacher' },
+        { phrase: 'سجل شراء أقلام السبورة', action: 'note', arg: 'شراء أقلام السبورة' },
+        { phrase: 'اكتب موعد الامتحان الاثنين', action: 'note', arg: 'موعد الامتحان الاثنين' },
+        { phrase: 'نوت مراجعة الدرس الثالث', action: 'note', arg: 'مراجعة الدرس الثالث' },
+        { phrase: 'note bring exam papers', action: 'note', arg: 'bring exam papers' },
+        { phrase: 'remember to call principal', action: 'note', arg: 'call principal' },
+        { phrase: 'قري الملاحظات', action: 'read' },
+        { phrase: 'اقرأ ملاحظاتي', action: 'read' },
+        { phrase: 'read my notes', action: 'read' },
+        { phrase: 'كوبي السلام عليكم', action: 'copy', arg: 'السلام عليكم' },
+        { phrase: 'نسخ', action: 'copy', arg: '' },
+        { phrase: 'copy hello world', action: 'copy', arg: 'hello world' },
+        { phrase: 'منبه 5 دقائق', action: 'timer', arg: 300 },
+        { phrase: 'مؤقت 10 ثواني', action: 'timer', arg: 10 },
+        { phrase: 'مؤقت ٣ دقايق', action: 'timer', arg: 180 },
+        { phrase: 'مؤقت دقيقة ونص', action: 'timer', arg: 90 },
+        { phrase: 'دقيقة', action: 'timer', arg: 60 },
+        { phrase: 'timer 2 minutes', action: 'timer', arg: 120 },
+        { phrase: 'remind me in 30 seconds', action: 'timer', arg: 30 },
+        { phrase: 'مساعدة', action: 'help' },
+        { phrase: 'شنو تقدر دير', action: 'help' },
+        { phrase: 'commands', action: 'help' },
+        { phrase: 'سكت', action: 'stop' },
+        { phrase: 'وقف', action: 'stop' },
+        { phrase: 'خلاص', action: 'stop' },
+        { phrase: 'silence', action: 'stop' },
+        { phrase: 'طنجرة البنفسج تطير فوق القمر', action: 'unknown' },
+        { phrase: 'banana purple giraffe xyz', action: 'unknown' }
+      ];
+      var state = { lang: 'ar-MA', listening: false, recognition: null, triedFallback: false, notes: [], history: [], timerId: null, timerEndAt: 0, timerTotalSec: 0, audioCtx: null };
+      var ids = ['selftestSection','selftestSummary','selftestList','langArBtn','langEnBtn','noticeBanner','noticeAr','noticeEn','micWrap','micBtn','micStatusAr','micStatusEn','cmdForm','cmdInput','transcriptText','stopAudioBtn','resultCard','resultBadge','resultReplyAr','resultReplyEn','resultActionLink','resultActionLinkAr','resultActionLinkEn','resultExamples','timerCard','timerDisplay','timerFill','timerLabel','cancelTimerBtn','toggleNotesBtn','notesBtnLabel','toggleHelpBtn','helpCard','closeHelpBtn','helpList','notesCard','readNotesBtn','notesList','historyList','clearHistoryBtn'];
+      var el = {};
+      ids.forEach(function (id) { el[id] = document.getElementById(id); });
+      function loadJson(k, fb) { try { var r = window.localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function saveJson(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function loadState() {
+        state.lang = loadJson(LANG_KEY, 'ar-MA') === 'en-US' ? 'en-US' : 'ar-MA';
+        var n = loadJson(NOTES_KEY, []), h = loadJson(HISTORY_KEY, []);
+        state.notes = Array.isArray(n) ? n : [];
+        state.history = Array.isArray(h) ? h.slice(0, MAX_HISTORY) : [];
+      }
+      /* Speech Synthesis & WebAudio */
+      function stopSpeaking() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+      function speak(text, lang) {
+        if (!text || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = lang || 'ar-MA'; u.rate = 0.96;
+          var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          if (voices && voices.length) {
+            var p = u.lang.split('-')[0].toLowerCase();
+            var match = voices.find(function (v) { return v.lang && v.lang.toLowerCase() === u.lang.toLowerCase(); }) ||
+                        voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(p) === 0; });
+            if (match) u.voice = match;
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function unlockAudio() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!state.audioCtx) state.audioCtx = new Ctx();
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        } catch (e) {}
+      }
+      function playTimerBeep() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!state.audioCtx) state.audioCtx = new Ctx();
+          var ctx = state.audioCtx;
+          if (ctx.state === 'suspended') ctx.resume();
+          [0, 0.28, 0.56].forEach(function (off) {
+            var osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime + off);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + off);
+            gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + off + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + off + 0.2);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + off); osc.stop(ctx.currentTime + off + 0.22);
+          });
+        } catch (e) {}
+      }
+      function copyToClipboard(text, cb) {
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+            document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta); cb(ok);
+          } catch (e) { cb(false); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { cb(true); }).catch(fallback);
+        } else fallback();
+      }
+      /* UI Helpers */
+      function showNotice(ar, en, isErr) {
+        el.noticeAr.textContent = ar; el.noticeEn.textContent = en;
+        el.noticeBanner.className = 'notice' + (isErr ? ' error' : '');
+        el.noticeBanner.hidden = false;
+      }
+      function hideNotice() { el.noticeBanner.hidden = true; }
+      function setListeningUI(on) {
+        state.listening = on;
+        el.micWrap.classList.toggle('listening', on);
+        el.micBtn.classList.toggle('listening', on);
+        el.micBtn.setAttribute('aria-pressed', String(on));
+        el.micStatusAr.textContent = on ? 'كنسمعك دابا... اضغط للإيقاف' : 'اضغط على الميكروفون للتحدث';
+        el.micStatusEn.textContent = on ? 'Listening... tap to stop' : 'Tap the microphone to speak';
+      }
+      function setTranscript(text, mode) {
+        el.transcriptText.textContent = text;
+        el.transcriptText.className = 'transcript-text' + (mode ? ' ' + mode : '');
+      }
+      function updateLangUI() {
+        var ar = state.lang === 'ar-MA';
+        el.langArBtn.classList.toggle('active', ar); el.langArBtn.setAttribute('aria-pressed', String(ar));
+        el.langEnBtn.classList.toggle('active', !ar); el.langEnBtn.setAttribute('aria-pressed', String(!ar));
+      }
+      function clockNow() { try { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+      function showResult(cmd, opts) {
+        opts = opts || {};
+        el.resultCard.hidden = false;
+        el.resultCard.classList.toggle('unknown', cmd.action === 'unknown');
+        el.resultBadge.textContent = opts.badge || cmd.action.toUpperCase();
+        el.resultReplyAr.textContent = opts.replyAr || cmd.replyAr;
+        el.resultReplyEn.textContent = opts.replyEn || cmd.replyEn;
+        if (opts.href) {
+          el.resultActionLink.href = opts.href;
+          el.resultActionLinkAr.textContent = opts.linkAr || 'افتح الآن';
+          el.resultActionLinkEn.textContent = opts.linkEn || 'Open now';
+          if (opts.sameTab) el.resultActionLink.removeAttribute('target');
+          else el.resultActionLink.setAttribute('target', '_blank');
+          el.resultActionLink.hidden = false;
+        } else el.resultActionLink.hidden = true;
+        el.resultExamples.innerHTML = '';
+        if (cmd.action === 'unknown') {
+          ['افتح يوتيوب', 'منبه 5 دقائق', 'سجل شراء الدفاتر'].forEach(function (ex) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.textContent = ex;
+            b.addEventListener('click', function () { processCommandText(ex); });
+            el.resultExamples.appendChild(b);
+          });
+          el.resultExamples.hidden = false;
+        } else el.resultExamples.hidden = true;
+      }
+      function renderNotes() {
+        el.notesBtnLabel.textContent = 'الملاحظات (' + state.notes.length + ')';
+        el.notesList.innerHTML = '';
+        if (!state.notes.length) {
+          var e = document.createElement('li'); e.className = 'empty-msg'; e.textContent = 'ما كاينين ملاحظات دابا / No notes yet';
+          el.notesList.appendChild(e); return;
+        }
+        state.notes.slice().reverse().forEach(function (note, rev) {
+          var idx = state.notes.length - 1 - rev;
+          var li = document.createElement('li'); li.className = 'list-item';
+          var body = document.createElement('div'); body.className = 'list-item-body';
+          var main = document.createElement('div'); main.className = 'list-item-main'; main.textContent = note.text;
+          var meta = document.createElement('div'); meta.className = 'list-item-meta'; meta.textContent = note.time || '';
+          body.appendChild(main); body.appendChild(meta);
+          var del = document.createElement('button'); del.type = 'button'; del.className = 'btn-secondary danger'; del.textContent = 'حذف';
+          del.addEventListener('click', function () { state.notes.splice(idx, 1); saveJson(NOTES_KEY, state.notes); renderNotes(); });
+          li.appendChild(body); li.appendChild(del); el.notesList.appendChild(li);
+        });
+      }
+      function renderHistory() {
+        el.historyList.innerHTML = '';
+        if (!state.history.length) {
+          var e = document.createElement('li'); e.className = 'empty-msg'; e.textContent = 'ما كاين حتى أمر محفوظ دابا / No commands yet';
+          el.historyList.appendChild(e); return;
+        }
+        state.history.forEach(function (it) {
+          var li = document.createElement('li'); li.className = 'list-item';
+          var body = document.createElement('div'); body.className = 'list-item-body';
+          var main = document.createElement('div'); main.className = 'list-item-main'; main.textContent = it.text;
+          var meta = document.createElement('div'); meta.className = 'list-item-meta'; meta.textContent = it.summary + (it.time ? ' • ' + it.time : '');
+          body.appendChild(main); body.appendChild(meta); li.appendChild(body); el.historyList.appendChild(li);
+        });
+      }
+      function renderHelp() {
+        el.helpList.innerHTML = '';
+        HELP_ITEMS.forEach(function (it) {
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'help-item';
+          var st = document.createElement('strong'); st.textContent = it.ar + ' — "' + it.ex + '"';
+          var sb = document.createElement('span'); sb.className = 'sub'; sb.textContent = it.en + ' — "' + it.enEx + '"';
+          btn.appendChild(st); btn.appendChild(sb);
+          btn.addEventListener('click', function () { el.cmdInput.value = it.ex; processCommandText(it.ex); });
+          el.helpList.appendChild(btn);
+        });
+      }
+      function addHistory(text, summary) {
+        state.history.unshift({ text: String(text || ''), summary: String(summary || ''), time: clockNow() });
+        if (state.history.length > MAX_HISTORY) state.history = state.history.slice(0, MAX_HISTORY);
+        saveJson(HISTORY_KEY, state.history); renderHistory();
+      }
+      /* In-page Timer */
+      function formatCountdown(sec) {
+        var s = Math.max(0, Math.ceil(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        return h > 0 ? pad(h) + ':' + pad(m) + ':' + pad(r) : pad(m) + ':' + pad(r);
+      }
+      function clearTimer() {
+        if (state.timerId !== null) { clearInterval(state.timerId); state.timerId = null; }
+        state.timerEndAt = 0; state.timerTotalSec = 0;
+        el.timerCard.hidden = true; el.timerCard.classList.remove('finished');
+      }
+      function startTimer(secs) {
+        clearTimer(); unlockAudio();
+        state.timerTotalSec = secs; state.timerEndAt = Date.now() + secs * 1000;
+        el.timerCard.hidden = false; el.timerLabel.hidden = true;
+        function tick() {
+          var rem = (state.timerEndAt - Date.now()) / 1000;
+          if (rem <= 0) {
+            clearInterval(state.timerId); state.timerId = null;
+            el.timerDisplay.textContent = '00:00'; el.timerFill.style.width = '0%';
+            el.timerCard.classList.add('finished'); el.timerLabel.textContent = 'سالا الوقت! / Time is up!'; el.timerLabel.hidden = false;
+            playTimerBeep(); speak('سالا الوقت. انتهى المؤقت.', 'ar-MA'); return;
+          }
+          el.timerDisplay.textContent = formatCountdown(rem);
+          el.timerFill.style.width = Math.max(0, Math.min(100, (rem / state.timerTotalSec) * 100)) + '%';
+        }
+        tick(); state.timerId = setInterval(tick, 250);
+      }
+      /* Web-safe Action Executor */
+      function tryOpen(url, sameTab) {
+        try { if (sameTab) window.location.href = url; else window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+      }
+      function executeCommand(rawText) {
+        var cmd = parseCommand(rawText), summary = cmd.replyAr;
+        switch (cmd.action) {
+          case 'open': {
+            var known = cmd.extra && cmd.extra !== 'search-fallback' && KNOWN_SITES[cmd.arg];
+            var url = known ? cmd.extra : 'https://www.google.com/search?q=' + encodeURIComponent(cmd.arg);
+            showResult(cmd, { badge: 'OPEN', href: url, linkAr: known ? 'افتح ' + KNOWN_SITES[cmd.arg].labelAr : 'ابحث ف جوجل', linkEn: known ? 'Open ' + KNOWN_SITES[cmd.arg].labelEn : 'Search on Google' });
+            speak(cmd.replyAr, 'ar-MA'); tryOpen(url, false); break;
+          }
+          case 'search': {
+            var yt = cmd.extra === 'youtube';
+            var sUrl = (yt ? 'https://www.youtube.com/results?search_query=' : 'https://www.google.com/search?q=') + encodeURIComponent(cmd.arg);
+            showResult(cmd, { badge: yt ? 'YOUTUBE SEARCH' : 'GOOGLE SEARCH', href: sUrl, linkAr: yt ? 'افتح البحث ف يوتيوب' : 'افتح البحث ف جوجل', linkEn: yt ? 'Open YouTube results' : 'Open Google results' });
+            speak(cmd.replyAr, 'ar-MA'); tryOpen(sUrl, false); break;
+          }
+          case 'call':
+            if (!cmd.arg) { showResult(cmd, { badge: 'CALL' }); speak(cmd.replyAr, 'ar-MA'); break; }
+            showResult(cmd, { badge: 'CALL', href: 'tel:' + cmd.arg, sameTab: true, linkAr: 'اتصل بـ ' + cmd.arg, linkEn: 'Call ' + cmd.arg });
+            speak(cmd.replyAr, 'ar-MA'); tryOpen('tel:' + cmd.arg, true); break;
+          case 'sms': {
+            if (!cmd.arg) { showResult(cmd, { badge: 'SMS' }); speak(cmd.replyAr, 'ar-MA'); break; }
+            var smsUrl = 'sms:' + cmd.arg + (cmd.extra ? '?body=' + encodeURIComponent(cmd.extra) : '');
+            showResult(cmd, { badge: 'SMS', href: smsUrl, sameTab: true, linkAr: 'افتح الرسالة النصية', linkEn: 'Open SMS app' });
+            speak(cmd.replyAr, 'ar-MA'); tryOpen(smsUrl, true); break;
+          }
+          case 'whatsapp': {
+            if (!cmd.arg) { showResult(cmd, { badge: 'WHATSAPP' }); speak(cmd.replyAr, 'ar-MA'); break; }
+            var waUrl = 'https://wa.me/' + encodeURIComponent(formatWhatsAppDigits(cmd.arg)) + (cmd.extra ? '?text=' + encodeURIComponent(cmd.extra) : '');
+            showResult(cmd, { badge: 'WHATSAPP', href: waUrl, linkAr: 'افتح واتساب', linkEn: 'Open WhatsApp chat' });
+            speak(cmd.replyAr, 'ar-MA'); tryOpen(waUrl, false); break;
+          }
+          case 'note':
+            if (!cmd.arg) { showResult(cmd, { badge: 'NOTE' }); speak(cmd.replyAr, 'ar-MA'); break; }
+            state.notes.push({ text: cmd.arg, time: clockNow() });
+            saveJson(NOTES_KEY, state.notes); renderNotes();
+            el.notesCard.hidden = false; el.toggleNotesBtn.setAttribute('aria-expanded', 'true');
+            showResult(cmd, { badge: 'NOTE SAVED' }); speak('تم تسجيل الملاحظة', 'ar-MA'); break;
+          case 'read':
+            el.notesCard.hidden = false; el.toggleNotesBtn.setAttribute('aria-expanded', 'true'); renderNotes();
+            if (!state.notes.length) {
+              summary = 'ما عندك حتى ملاحظة مسجلة دابا.';
+              showResult(cmd, { badge: 'READ NOTES', replyAr: summary, replyEn: 'You have no saved notes yet.' }); speak(summary, 'ar-MA');
+            } else {
+              var all = state.notes.map(function (n, i) { return 'ملاحظة ' + (i + 1) + ': ' + n.text; }).join('. ');
+              summary = 'تمت قراءة ' + state.notes.length + ' ملاحظات.';
+              showResult(cmd, { badge: 'READ NOTES', replyAr: all, replyEn: 'Reading ' + state.notes.length + ' saved note(s).' }); speak(all, 'ar-MA');
+            }
+            break;
+          case 'copy': {
+            var txt = cmd.arg || (state.notes.length ? state.notes[state.notes.length - 1].text : '');
+            if (!txt) {
+              summary = 'ما كاينة حتى ملاحظة باش ننسخها.';
+              showResult(cmd, { badge: 'COPY', replyAr: summary, replyEn: 'There is no saved note to copy.' }); speak(summary, 'ar-MA'); break;
+            }
+            copyToClipboard(txt, function (ok) {
+              showResult(cmd, ok
+                ? { badge: 'COPIED', replyAr: 'تم النسخ للحافظة: ' + txt, replyEn: 'Copied to clipboard: ' + txt }
+                : { badge: 'COPY', replyAr: 'ما قدرش المتصفح ينسخ تلقائياً. ها هو النص: ' + txt, replyEn: 'Browser blocked automatic copy. Text: ' + txt });
+              if (ok) speak('تم النسخ', 'ar-MA');
+            });
+            break;
+          }
+          case 'timer':
+            if (cmd.arg > 0) startTimer(cmd.arg);
+            showResult(cmd, { badge: 'TIMER' }); speak(cmd.replyAr, 'ar-MA'); break;
+          case 'help':
+            el.helpCard.hidden = false; el.toggleHelpBtn.setAttribute('aria-expanded', 'true');
+            showResult(cmd, { badge: 'HELP' }); speak(cmd.replyAr, 'ar-MA'); break;
+          case 'stop':
+            stopSpeaking(); stopListening(); showResult(cmd, { badge: 'STOP' }); break;
+          default:
+            showResult(cmd, { badge: 'UNKNOWN' }); speak('ما فهمتش الأمر. عاود قول مثلاً افتح يوتيوب.', 'ar-MA'); break;
+        }
+        addHistory(rawText, summary);
+      }
+      function processCommandText(text) {
+        var cleaned = String(text || '').trim();
+        if (!cleaned) return;
+        unlockAudio(); setTranscript(cleaned, ''); executeCommand(cleaned);
+      }
+      /* Speech Recognition (ar-MA with automatic fallback to ar-SA) */
+      function getSpeechCtor() { return window.webkitSpeechRecognition || window.SpeechRecognition || null; }
+      function stopListening() {
+        var rec = state.recognition; state.recognition = null;
+        if (rec) {
+          try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.stop(); }
+          catch (e) { try { rec.abort(); } catch (e2) {} }
+        }
+        setListeningUI(false);
+      }
+      function startListening(langOverride) {
+        var Ctor = getSpeechCtor();
+        if (!Ctor) {
+          showNotice('هاد المتصفح ما كيدعمش التعرف على الصوت. استعمل الكتابة لتحت.', 'Speech recognition is not supported in this browser. Please use the text input below.', true);
+          setListeningUI(false); return;
+        }
+        hideNotice(); stopSpeaking(); unlockAudio();
+        var lang = langOverride || state.lang;
+        if (!langOverride) state.triedFallback = false;
+        var finalText = '', rec;
+        try {
+          rec = new Ctor();
+          rec.lang = lang; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+        } catch (e) {
+          showNotice('وقع مشكل فتشغيل الميكروفون. جرب الكتابة لتحت.', 'Could not start speech recognition. Please use the text input below.', true);
+          setListeningUI(false); return;
+        }
+        state.recognition = rec; setListeningUI(true);
+        setTranscript(lang === 'en-US' ? 'Listening...' : 'كنسمعك...', 'interim');
+        rec.onresult = function (ev) {
+          var interim = '';
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            var part = ev.results[i][0] ? ev.results[i][0].transcript : '';
+            if (ev.results[i].isFinal) finalText += part + ' ';
+            else interim += part;
+          }
+          var disp = (finalText + interim).trim();
+          if (disp) setTranscript(disp, interim ? 'interim' : '');
+        };
+        rec.onerror = function (ev) {
+          var code = ev && ev.error ? ev.error : 'unknown';
+          if (code === 'language-not-supported' && lang === 'ar-MA' && !state.triedFallback) {
+            state.triedFallback = true; stopListening(); startListening('ar-SA'); return;
+          }
+          if (code === 'not-allowed' || code === 'service-not-allowed') {
+            showNotice('الميكروفون ما مسموحش. اضغط على علامة القفل الفوق واسمح بالميكروفون.', 'Microphone permission denied. Please allow microphone access in Chrome site settings.', true);
+          } else if (code === 'no-speech') {
+            showNotice('ما سمعت حتى صوت. قرب من الميكروفون وجرب مرة أخرى.', 'No speech detected. Speak clearly and try again.', false);
+          } else if (code === 'audio-capture') {
+            showNotice('الميكروفون ما خدامش دابا أو مستعمل من تطبيق آخر.', 'No microphone available or it is busy in another app.', true);
+          } else if (code === 'network') {
+            showNotice('خاص أنترنت باش يخدم الصوت ف Chrome. تقدر تستعمل الكتابة لتحت.', 'Network error: Chrome speech recognition needs internet. You can type commands below.', true);
+          } else if (code !== 'aborted') {
+            showNotice('وقع مشكل فالصوت (' + code + '). جرب مرة أخرى أو استعمل الكتابة.', 'Speech recognition error (' + code + '). Please try again or type below.', true);
+          }
+          setListeningUI(false);
+        };
+        rec.onend = function () {
+          if (state.recognition !== rec) { setListeningUI(false); return; }
+          state.recognition = null; setListeningUI(false);
+          var t = finalText.trim();
+          if (t) { el.cmdInput.value = t; processCommandText(t); }
+        };
+        try { rec.start(); } catch (e) {
+          state.recognition = null; setListeningUI(false);
+          showNotice('ما قدرش الميكروفون يبدا. عاود اضغط أو استعمل الكتابة.', 'Failed to start microphone. Tap again or use the text input.', true);
+        }
+      }
+      /* Self-test runner (?selftest=1, offline & no microphone) */
+      function runSelfTest() {
+        var failures = [], passed = 0;
+        el.selftestList.innerHTML = '';
+        SELFTEST_CASES.forEach(function (tc, i) {
+          var res = parseCommand(tc.phrase), ok = res && res.action === tc.action;
+          var exp = 'action=' + tc.action, act = 'action=' + (res ? res.action : 'null');
+          if (Object.prototype.hasOwnProperty.call(tc, 'arg')) {
+            exp += ', arg=' + JSON.stringify(tc.arg); act += ', arg=' + JSON.stringify(res ? res.arg : undefined);
+            if (!res || res.arg !== tc.arg) ok = false;
+          }
+          if (Object.prototype.hasOwnProperty.call(tc, 'extra')) {
+            exp += ', extra=' + JSON.stringify(tc.extra); act += ', extra=' + JSON.stringify(res ? res.extra : undefined);
+            if (!res || res.extra !== tc.extra) ok = false;
+          }
+          var li = document.createElement('li'); li.className = 'selftest-row ' + (ok ? 'pass' : 'fail');
+          var badge = document.createElement('span'); badge.className = 'st-badge'; badge.textContent = ok ? 'PASS' : 'FAIL';
+          li.appendChild(badge);
+          li.appendChild(document.createTextNode((i + 1) + '. "' + tc.phrase + '" -> ' + act + (ok ? '' : ' (expected ' + exp + ')')));
+          el.selftestList.appendChild(li);
+          if (ok) passed++; else failures.push({ phrase: tc.phrase, expected: exp, actual: act });
+        });
+        var total = SELFTEST_CASES.length, failed = failures.length;
+        window.__selftest = { total: total, passed: passed, failed: failed, failures: failures };
+        el.selftestSummary.textContent = 'Self-test summary: ' + passed + '/' + total + ' PASSED, ' + failed + ' FAILED';
+        el.selftestSummary.classList.toggle('has-fail', failed > 0);
+        el.selftestSection.hidden = false;
+      }
+      function bindEvents() {
+        el.langArBtn.addEventListener('click', function () { state.lang = 'ar-MA'; saveJson(LANG_KEY, state.lang); updateLangUI(); });
+        el.langEnBtn.addEventListener('click', function () { state.lang = 'en-US'; saveJson(LANG_KEY, state.lang); updateLangUI(); });
+        el.micBtn.addEventListener('click', function () { if (state.listening) stopListening(); else startListening(); });
+        el.cmdForm.addEventListener('submit', function (ev) { ev.preventDefault(); var t = el.cmdInput.value.trim(); if (!t) return; el.cmdInput.value = ''; processCommandText(t); });
+        el.stopAudioBtn.addEventListener('click', function () { stopSpeaking(); stopListening(); });
+        el.cancelTimerBtn.addEventListener('click', function () { clearTimer(); stopSpeaking(); });
+        el.toggleNotesBtn.addEventListener('click', function () { var s = el.notesCard.hidden; el.notesCard.hidden = !s; el.toggleNotesBtn.setAttribute('aria-expanded', String(s)); if (s) renderNotes(); });
+        el.toggleHelpBtn.addEventListener('click', function () { var s = el.helpCard.hidden; el.helpCard.hidden = !s; el.toggleHelpBtn.setAttribute('aria-expanded', String(s)); });
+        el.closeHelpBtn.addEventListener('click', function () { el.helpCard.hidden = true; el.toggleHelpBtn.setAttribute('aria-expanded', 'false'); });
+        el.readNotesBtn.addEventListener('click', function () { processCommandText('قري الملاحظات'); });
+        el.clearHistoryBtn.addEventListener('click', function () { state.history = []; saveJson(HISTORY_KEY, state.history); renderHistory(); });
+      }
+      function init() {
+        loadState(); updateLangUI(); renderHelp(); renderNotes(); renderHistory(); bindEvents();
+        if (/[?&#]selftest=1(?:&|#|$)/.test(window.location.href)) { runSelfTest(); return; }
+        if (!getSpeechCtor()) showNotice('هاد المتصفح ما كيدعمش التعرف على الصوت. تقدر تستعمل الكتابة لتحت.', 'Speech recognition is not available in this browser. The typed input below still works.', false);
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
