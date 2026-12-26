@@ -656,7 +656,7 @@
         { phrase: 'طنجرة البنفسج تطير فوق القمر', action: 'unknown' },
         { phrase: 'banana purple giraffe xyz', action: 'unknown' }
       ];
-      var state = { lang: 'ar-MA', listening: false, recognition: null, triedFallback: false, notes: [], history: [], timerId: null, timerEndAt: 0, timerTotalSec: 0, audioCtx: null };
+      var state = { lang: 'ar-MA', listening: false, recognition: null, watchdog: null, triedFallback: false, notes: [], history: [], timerId: null, timerEndAt: 0, timerTotalSec: 0, audioCtx: null };
       var ids = ['selftestSection','selftestSummary','selftestList','langArBtn','langEnBtn','noticeBanner','noticeAr','noticeEn','micWrap','micBtn','micStatusAr','micStatusEn','cmdForm','cmdInput','transcriptText','stopAudioBtn','resultCard','resultBadge','resultReplyAr','resultReplyEn','resultActionLink','resultActionLinkAr','resultActionLinkEn','resultExamples','timerCard','timerDisplay','timerFill','timerLabel','cancelTimerBtn','toggleNotesBtn','notesBtnLabel','toggleHelpBtn','helpCard','closeHelpBtn','helpList','notesCard','readNotesBtn','notesList','historyList','clearHistoryBtn'];
       var el = {};
       ids.forEach(function (id) { el[id] = document.getElementById(id); });
@@ -735,6 +735,7 @@
       }
       function hideNotice() { el.noticeBanner.hidden = true; }
       function setListeningUI(on) {
+        if (!on && state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
         state.listening = on;
         el.micWrap.classList.toggle('listening', on);
         el.micBtn.classList.toggle('listening', on);
@@ -967,6 +968,13 @@
           setListeningUI(false); return;
         }
         state.recognition = rec; setListeningUI(true);
+        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
+        state.watchdog = setTimeout(function () {
+          if (state.recognition !== rec) return;
+          try { rec.abort(); } catch (e) {}
+          state.recognition = null; setListeningUI(false);
+          showNotice('ما وصلني حتى صوت من الميكروفون. عاود اضغط على الزر، ولا اكتب الأمر لتحت.', 'No speech reached the microphone. Tap the button again, or type the command below.', false);
+        }, 15000);
         setTranscript(lang === 'en-US' ? 'Listening...' : 'كنسمعك...', 'interim');
         rec.onresult = function (ev) {
           var interim = '';
